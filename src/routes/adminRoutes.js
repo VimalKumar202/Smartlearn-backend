@@ -12,7 +12,7 @@ import {
   getAllTeacherVideos,
   toggleVideoStatus,
   deleteVideo
-} from "../controllers/teachervideos.Controller.js";
+} from "../controllers/teacherVideosController.js";
 
 import { protect } from "../middlewares/authMiddleware.js";
 import { isAdmin } from "../middlewares/rolesMiddleware.js";
