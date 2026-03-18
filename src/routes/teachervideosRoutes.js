@@ -5,9 +5,7 @@ import { protect } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-/**
- * 1️⃣ UPLOAD VIDEO (TEACHER)
- */
+// 1. Upload video
 router.post("/videos/upload", protect, async (req, res) => {
   try {
     if (req.user.role !== "teacher") {
@@ -30,21 +28,20 @@ router.post("/videos/upload", protect, async (req, res) => {
   }
 });
 
-/**
- * 2️⃣ MY UPLOADED VIDEOS
- */
+// 2. My uploaded videos
 router.get("/videos/my-videos", protect, async (req, res) => {
   try {
-    const videos = await Video.find({ teacherId: req.user._id }).sort({ createdAt: -1 });
+    const videos = await Video.find({ teacherId: req.user._id }).sort({
+      createdAt: -1,
+    });
+
     res.json(videos);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-/**
- * 3️⃣ DELETE MY VIDEO
- */
+// 3. Delete my video
 router.delete("/videos/:id", protect, async (req, res) => {
   try {
     const video = await Video.findById(req.params.id);
@@ -64,11 +61,7 @@ router.delete("/videos/:id", protect, async (req, res) => {
   }
 });
 
-// Student endpoint
+// 4. Student endpoint
 router.get("/student", protect, getStudentTeacherVideos);
 
-<<<<<<< HEAD
 export default router;
-=======
-export default router;
->>>>>>> 45e0fa6a1ee3ca6eeaa593bed7845e114bc9f0bd
