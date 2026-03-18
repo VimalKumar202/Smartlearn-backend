@@ -7,7 +7,7 @@ import {
   impersonate,
   forgotPassword,
   resetPassword,
-} from "../controllers/authcontroller.js";
+} from "../controllers/authController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { adminOnly } from "../middlewares/rolesMiddleware.js";
 import { uploadIdProof } from "../middlewares/uploadIdProof.js";

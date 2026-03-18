@@ -1,6 +1,6 @@
 import express from "express";
 import Video from "../models/Video.js";
-import { getStudentTeacherVideos } from "../controllers/teachervideos.controller.js";
+import { getStudentTeacherVideos } from "../controllers/teachervideos.Controller.js";
 import {protect} from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
