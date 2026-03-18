@@ -1,51 +1,51 @@
-// src/utils/sendEmail.js
 import nodemailer from "nodemailer";
 
-// ✅ Create transporter ONCE (not every request)
+const SMTP_USER = process.env.SMTP_USER;
+const SMTP_PASS = process.env.SMTP_PASS;
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: SMTP_USER,
+    pass: SMTP_PASS,
   },
 });
 
-// ✅ Verify only once on server start
-transporter.verify((error, success) => {
+transporter.verify((error) => {
   if (error) {
-    console.error("❌ SMTP Connection Error:", error.message);
+    console.error("❌ SMTP verify error:", error);
   } else {
-    console.log("✅ SMTP Server is ready to send emails");
+    console.log("✅ SMTP server is ready to send emails");
   }
 });
 
 const sendEmail = async (to, subject, text) => {
   try {
-    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      console.warn("⚠️ SMTP not configured. Skipping email.");
-      return;
+    if (!SMTP_USER || !SMTP_PASS) {
+      throw new Error("SMTP_USER or SMTP_PASS is missing");
     }
 
     const mailOptions = {
-      from: `"SmartLearn" <${process.env.SMTP_USER}>`,
+      from: `"SmartLearn" <${SMTP_USER}>`,
       to,
       subject,
+      text,
       html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;">
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
           <h2 style="color:#4CAF50;">📚 SmartLearn</h2>
-          <p>${text.replace(/\n/g, "<br/>")}</p>
+          <p>${String(text).replace(/\n/g, "<br/>")}</p>
           <hr/>
           <small>This is an automated email from SmartLearn.</small>
         </div>
       `,
-      text,
     };
 
     const info = await transporter.sendMail(mailOptions);
-
-    console.log(`📨 Email sent to ${to} | ID: ${info.messageId}`);
+    console.log(`📨 Email sent to ${to} | Message ID: ${info.messageId}`);
+    return info;
   } catch (error) {
-    console.error("❌ Email sending failed:", error.message);
+    console.error("❌ Email sending failed FULL:", error);
+    throw error;
   }
 };
 
