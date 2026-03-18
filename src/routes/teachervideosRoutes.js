@@ -67,4 +67,8 @@ router.delete("/videos/:id", protect, async (req, res) => {
 // Student endpoint
 router.get("/student", protect, getStudentTeacherVideos);
 
+<<<<<<< HEAD
 export default router;
+=======
+export default router;
+>>>>>>> 45e0fa6a1ee3ca6eeaa593bed7845e114bc9f0bd
