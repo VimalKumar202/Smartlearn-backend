@@ -6,7 +6,7 @@ import {
   deleteUser,
   approveUser,
   rejectUser
-} from "../controllers/admincontroller.js";
+} from "../controllers/adminController.js";
 
 import {
   getAllTeacherVideos,
