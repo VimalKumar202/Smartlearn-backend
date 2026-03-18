@@ -6,7 +6,7 @@ import {
   submitQuiz,
   deleteQuiz,
   getMyAttempts
-} from "../controllers/quizcontroller.js";
+} from "../controllers/quizController.js";
 
 import { protect } from "../middlewares/authMiddleware.js";
 

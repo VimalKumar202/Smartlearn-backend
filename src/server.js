@@ -1,9 +1,6 @@
-// src/server.js
-
-import "dotenv/config"; 
+import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
-
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -35,7 +32,6 @@ import publicSettingsRoutes from "./routes/publicSettingsRoutes.js";
 import adminFilesRoutes from "./routes/adminFilesRoutes.js";
 import studentMaterialsRoutes from "./routes/studentMaterialsRoutes.js";
 
-
 connectDB();
 
 const app = express();
@@ -45,48 +41,51 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /* ===========================
-   ✅ CORS (FINAL & SAFE)
+   CORS
 =========================== */
 const allowedOrigins = [
   "http://localhost:5500",
   "http://127.0.0.1:5500",
   "http://127.0.0.1:5501",
-  process.env.FRONTEND_URL, // ✅ Netlify
+  process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL_2,
 ].filter(Boolean);
 
 app.use(
   cors({
-    origin: (origin, cb) => {
-      if (!origin) return cb(null, true); // Postman/server calls
-      if (allowedOrigins.includes(origin)) return cb(null, true);
-      return cb(new Error("Not allowed by CORS: " + origin));
+    origin(origin, callback) {
+      // allow server-to-server / postman / no-origin requests
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-// Preflight support
-app.options("*", cors({ origin: allowedOrigins, credentials: true }));
-
+app.options("*", cors());
 
 /* ===========================
-   ✅ Middlewares
+   Middlewares
 =========================== */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 /* ===========================
-   ✅ Static (Uploads only)
+   Static Files
 =========================== */
-
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
 /* ===========================
-   ✅ API Routes
+   API Routes
 =========================== */
 app.use("/api/auth", authRoutes);
-
 app.use("/api/notes", noteRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/teacher", teacherRoutes);
@@ -94,7 +93,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/youtube", youtubeRoutes);
 app.use("/api/ai-notes", aiNotesRoutes);
 app.use("/api/planner", plannerRoutes);
-app.use("/api/teacher/", teacherVideoRoutes);
+app.use("/api/teacher", teacherVideoRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/content", contentRoutes);
 app.use("/api/doubts", doubtRoutes);
@@ -108,31 +107,22 @@ app.use("/api/public", publicSettingsRoutes);
 app.use("/api/admin", adminFilesRoutes);
 app.use("/api/student-materials", studentMaterialsRoutes);
 
-
-
 /* ===========================
-   ✅ Health Check
+   Health Check
 =========================== */
 app.get("/", (req, res) => {
-  res.send("🚀 SmartLearn Backend is running...");
+  res.send("SmartLearn Backend is running");
 });
 
 /* ===========================
-   ✅ Reset Password Page
-=========================== */
-app.get("/reset-password/:token", (req, res) => {
-  const token = req.params.token;
-  const frontend = process.env.FRONTEND_URL || "https://smartlearn4.netlify.app";
-  return res.redirect(`${frontend}/resetpassword.html?token=${token}`);
-});
-/* ===========================
-   ✅ Super Admin Auto Create
+   Super Admin Auto Create
 =========================== */
 mongoose.connection.once("open", async () => {
   console.log("✅ MongoDB connection established.");
 
   try {
     const exist = await User.findOne({ email: superAdmin.email });
+
     if (!exist) {
       const admin = new User(superAdmin);
       await admin.save();
@@ -146,11 +136,15 @@ mongoose.connection.once("open", async () => {
 });
 
 /* ===========================
-   ✅ Global Error Handler
+   Global Error Handler
 =========================== */
 app.use((err, req, res, next) => {
   console.error("❌ Error:", err.message);
-  res.status(500).json({ message: err.message });
+
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
 });
 
 const PORT = process.env.PORT || 5000;
@@ -158,5 +152,4 @@ app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
 
-// Debug once (remove later)
 console.log("GROQ_API_KEY loaded:", process.env.GROQ_API_KEY ? "YES" : "NO");
