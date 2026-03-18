@@ -1,14 +1,12 @@
 import express from "express";
 import Video from "../models/Video.js";
-import { getStudentTeacherVideos } from "../controllers/teachervideos.Controller.js";
-import {protect} from "../middlewares/authMiddleware.js";
+import { getStudentTeacherVideos } from "../controllers/teacherVideosController.js";
+import { protect } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
 /**
- * ===============================
  * 1️⃣ UPLOAD VIDEO (TEACHER)
- * ===============================
  */
 router.post("/videos/upload", protect, async (req, res) => {
   try {
@@ -33,15 +31,11 @@ router.post("/videos/upload", protect, async (req, res) => {
 });
 
 /**
- * ===============================
  * 2️⃣ MY UPLOADED VIDEOS
- * ===============================
  */
 router.get("/videos/my-videos", protect, async (req, res) => {
   try {
-    const videos = await Video.find({ teacherId: req.user._id })
-      .sort({ createdAt: -1 });
-
+    const videos = await Video.find({ teacherId: req.user._id }).sort({ createdAt: -1 });
     res.json(videos);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -49,9 +43,7 @@ router.get("/videos/my-videos", protect, async (req, res) => {
 });
 
 /**
- * ===============================
  * 3️⃣ DELETE MY VIDEO
- * ===============================
  */
 router.delete("/videos/:id", protect, async (req, res) => {
   try {
@@ -67,12 +59,12 @@ router.delete("/videos/:id", protect, async (req, res) => {
 
     await video.deleteOne();
     res.json({ message: "Video deleted successfully" });
-
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// 👨‍🎓 Student endpoint
+// Student endpoint
 router.get("/student", protect, getStudentTeacherVideos);
+
 export default router;
